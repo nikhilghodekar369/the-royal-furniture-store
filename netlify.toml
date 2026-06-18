@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+  command = "echo 'No build - static site'"
+
+[context.production.environment]
+  NODE_ENV = "production"
+
+[functions]
+  directory = "functions"

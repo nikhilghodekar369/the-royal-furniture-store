@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin - The Royal Furniture Store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin">
+  <div class="container">
+    <h2>Admin - Products</h2>
+    <form id="product-form">
+      <label>Title <input id="p-title" required></label>
+      <label>Price (INR) <input id="p-price" type="number" min="0" required></label>
+      <label>Description <textarea id="p-desc" rows="4"></textarea></label>
+      <label>Image <input id="p-image" type="file" accept="image/*" required></label>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Add Product</button>
+      </div>
+    </form>
+    <h3>Existing Products</h3>
+    <div id="admin-products" class="products-grid"></div>
+  </div>
+  <script>
+    // simple admin product management using localStorage
+    const form = document.getElementById('product-form');
+    const adminGrid = document.getElementById('admin-products');
+
+    function readProducts(){
+      return JSON.parse(localStorage.getItem('rfs_products')||'[]');
+    }
+
+    function render(){
+      adminGrid.innerHTML = '';
+      const products = readProducts();
+      products.forEach((p, i) => {
+        const el = document.createElement('div'); el.className='product-card';
+        el.innerHTML = ` <img src="${p.image}" alt="${p.title}"><h4>${p.title}</h4><p>₹${p.price}</p><p class=muted>${p.desc||''}</p><div class=card-actions><button data-i=${i} class=del>Delete</button></div>`;
+        adminGrid.appendChild(el);
+      })
+    }
+
+    adminGrid.addEventListener('click', (e)=>{
+      if(e.target.matches('.del')){
+        const i = +e.target.dataset.i;
+        const products = readProducts(); products.splice(i,1); localStorage.setItem('rfs_products', JSON.stringify(products)); render();
+      }
+    })
+
+    form.addEventListener('submit', async (ev)=>{
+      ev.preventDefault();
+      const title = document.getElementById('p-title').value.trim();
+      const price = Number(document.getElementById('p-price').value);
+      const desc = document.getElementById('p-desc').value.trim();
+      const file = document.getElementById('p-image').files[0];
+      if(!file) return alert('Please choose an image');
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const img = reader.result;
+        const products = readProducts();
+        products.push({id:Date.now(), title, price, desc, image: img});
+        localStorage.setItem('rfs_products', JSON.stringify(products));
+        form.reset(); render();
+      }
+      reader.readAsDataURL(file);
+    })
+
+    render();
+  </script>
+</body>
+</html>
